@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات تك تونيك</title>
+<style>
+  :root { --ink:#251f21; --ink2:#585254; --teal:#73a89a; --sand:#f4efec; --line:#eae9ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background:var(--sand); color:var(--ink); line-height:1.8; }
+  main { max-width:640px; margin:0 auto; background:#fff; min-height:100vh; padding:24px 20px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--ink2); font-size:14px; margin:0 0 24px; }
+  h2 { font-size:18px; margin:32px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  a.tool { display:block; padding:14px 4px; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
+  a.tool b { display:block; font-size:16px; }
+  a.tool span { color:var(--ink2); font-size:14px; }
+  a.tool .tag { color:var(--teal); font-weight:600; font-size:13px; }
+  footer { margin-top:40px; color:var(--ink2); font-size:13px; }
+  a { color:var(--teal); }
+</style>
+</head>
+<body>
+<main>
+  <h1>أدوات تك تونيك</h1>
+  <p class="sub">صندوق الأدوات المفتوح بتاع القناة. كل أداة هنا متجربة وشغالة على جهاز صغير (معالج واحد و٢ جيجا رام).</p>
+
+  <h2>الأدوات</h2>
+  <a class="tool" href="https://github.com/rofaelfathy04-star/techtonic-tools/tree/main/tools/whisper-transcription/">
+    <b>التفريغ الصوتي العربي</b>
+    <span>whisper.cpp — تفريغ أوفلاين بيطلع ملف SRT، بموديلين: سريع ودقيق.</span>
+    <span class="tag">متجربة وشغالة</span>
+  </a>
+  <a class="tool" href="https://github.com/rofaelfathy04-star/techtonic-tools/tree/main/tools/edge-tts-voices/">
+    <b>الأصوات العصبية</b>
+    <span>edge-tts — صوت مصري وأصوات إنجليزي ببلاش للدبلجة والنسخة الإنجليزية.</span>
+    <span class="tag">متجربة وشغالة</span>
+  </a>
+  <a class="tool" href="https://github.com/rofaelfathy04-star/techtonic-tools/tree/main/tools/scene-detect-shorts/">
+    <b>كشف لحظات القطع</b>
+    <span>PySceneDetect — بيلاقي القطع في الحلقة الطويلة، أساس تقطيع الشورتس.</span>
+    <span class="tag">متجربة وشغالة</span>
+  </a>
+  <a class="tool" href="https://github.com/rofaelfathy04-star/techtonic-tools/tree/main/tools/moviepy-assembly/">
+    <b>تجميع الفيديو برمجياً</b>
+    <span>MoviePy — قص وكروت ونصوص وصوت من بايثون.</span>
+    <span class="tag">متجربة وشغالة</span>
+  </a>
+  <a class="tool" href="https://github.com/rofaelfathy04-star/techtonic-tools/tree/main/tools/audio-cleanup/">
+    <b>تنضيف الصوت</b>
+    <span>إزالة الضوضاء (RNNoise وnoisereduce) وتوحيد مستوى الصوت بـffmpeg.</span>
+    <span class="tag">متجربة وشغالة</span>
+  </a>
+  <a class="tool" href="https://github.com/rofaelfathy04-star/techtonic-tools/tree/main/tools/reinstall.sh">
+    <b>سكريبت التثبيت الكامل</b>
+    <span>أمر واحد يجهز كل الأدوات دي على أي جهاز لينكس جديد.</span>
+    <span class="tag">متجربة وشغالة</span>
+  </a>
+
+  <h2>الأتمتة</h2>
+  <a class="tool" href="https://github.com/rofaelfathy04-star/techtonic-tools/blob/main/.github/workflows/whisper-demo.yml">
+    <b>تفريغ على سيرفر جيت هاب المجاني</b>
+    <span>GitHub Actions — شغّل موديل whisper الأكبر على سيرفر ٢ كور و٨ جيجا رام ببلاش، واستلم ملف الترجمة جاهز.</span>
+    <span class="tag">جاهز للتشغيل</span>
+  </a>
+
+  <footer>
+    القناة على يوتيوب: تك تونيك TechTonic • آخر تحديث ٣ ديسمبر ٢٠٢٦
+  </footer>
+</main>
+</body>
+</html>
