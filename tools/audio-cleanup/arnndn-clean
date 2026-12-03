@@ -1,0 +1,3 @@
+#!/bin/bash
+# Denoise audio with ffmpeg's built-in RNNoise. Usage: arnndn-clean <in> <out>
+ffmpeg -y -v error -i "$1" -af "arnndn=m=$HOME/toolkit/models/bd.rnnn,loudnorm" "$2"
