@@ -1,0 +1,60 @@
+# Self-contained demo: Arabic transcription on GitHub's free runner.
+# No inputs needed: it generates a short Arabic voice sample with edge-tts,
+# builds whisper.cpp, transcribes it, and uploads transcript.srt as an artifact.
+# To transcribe a real episode later, pass its URL in the media_url input instead.
+name: whisper-arabic-demo
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "whisper model (small is ~10 min, medium is slower but more accurate)"
+        default: "small"
+        type: choice
+        options: [tiny, small, medium]
+      media_url:
+        description: "Optional: URL of a real audio/video file. Leave empty to use the generated sample."
+        required: false
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential ffmpeg python3-pip
+      - name: Make the Arabic sample (or download real media)
+        run: |
+          if [ -n "${{ github.event.inputs.media_url }}" ]; then
+            curl -sSL -o sample "${{ github.event.inputs.media_url }}"
+          else
+            pip install -q edge-tts
+            edge-tts --voice ar-EG-SalmaNeural \
+              --text "أهلاً بيكم في حلقة جديدة من تك تونيك. النهاردة هنتكلم عن الذكاء الاصطناعي وإزاي بيغير شغلنا كل يوم." \
+              --write-media sample.mp3
+            mv sample.mp3 sample
+          fi
+          ffmpeg -y -v error -i sample -ar 16000 -ac 1 sample16k.wav
+      - name: Build whisper.cpp
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git
+          cd whisper.cpp && cmake -B build && cmake --build build --config Release -j"$(nproc)"
+      - name: Cache and fetch the model
+        uses: actions/cache@v4
+        with:
+          path: whisper.cpp/models/ggml-${{ github.event.inputs.model }}.bin
+          key: whisper-ggml-${{ github.event.inputs.model }}-v1
+      - run: |
+          M=whisper.cpp/models/ggml-${{ github.event.inputs.model }}.bin
+          [ -f "$M" ] || curl -sSL -o "$M" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${{ github.event.inputs.model }}.bin"
+      - name: Transcribe Arabic
+        run: |
+          LD_LIBRARY_PATH=whisper.cpp/build/src whisper.cpp/build/bin/whisper-cli \
+            -m whisper.cpp/models/ggml-${{ github.event.inputs.model }}.bin \
+            -l ar -f sample16k.wav -osrt -of transcript
+          echo "=== transcript ===" && cat transcript.srt
+      - name: Upload the transcript artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: transcript-ar-${{ github.event.inputs.model }}
+          path: transcript.srt
