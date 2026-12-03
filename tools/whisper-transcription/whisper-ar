@@ -1,0 +1,9 @@
+#!/bin/bash
+# Arabic transcription. Usage: whisper-ar <audio-or-video> [tiny|small]
+# Output: .srt next to the input. small is more accurate, ~25x realtime on this box; tiny ~3x.
+F="$1"; M="${2:-tiny}"
+D="$HOME/toolkit/whisper.cpp"
+WAV="$(mktemp --suffix=.wav)"
+ffmpeg -y -v error -i "$F" -ar 16000 -ac 1 "$WAV" || exit 1
+LD_LIBRARY_PATH="$D/build/src" "$D/build/bin/whisper-cli" -m "$D/models/ggml-$M.bin" -l ar -f "$WAV" -osrt -of "${F%.*}"
+rm -f "$WAV"
