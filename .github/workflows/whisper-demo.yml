@@ -15,20 +15,37 @@ on:
         description: "Optional: URL of a real audio/video file. Leave empty to use the generated sample."
         required: false
 
+# This job only reads the repo and uploads an artifact: it never writes back.
+permissions:
+  contents: read
+
 jobs:
   transcribe:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install build tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential ffmpeg python3-pip
       - name: Make the Arabic sample (or download real media)
+        env:
+          MEDIA_URL: ${{ github.event.inputs.media_url }}
         run: |
-          if [ -n "${{ github.event.inputs.media_url }}" ]; then
-            curl -sSL -o sample "${{ github.event.inputs.media_url }}"
+          if [ -n "$MEDIA_URL" ]; then
+            # media_url comes from a form field, so it is checked before anything
+            # downloads it: https only, and only hosts on the list below.
+            case "$MEDIA_URL" in
+              https://*) ;;
+              *) echo "media_url must be a direct https link." >&2; exit 1 ;;
+            esac
+            host=$(printf '%s' "$MEDIA_URL" | sed -E 's#^https://([^/:]+).*#\1#' | tr '[:upper:]' '[:lower:]')
+            case "$host" in
+              huggingface.co|*.huggingface.co|drive.google.com|docs.google.com|dropbox.com|*.dropbox.com|dl.dropboxusercontent.com|github.com|*.githubusercontent.com|catbox.moe|*.catbox.moe|transfer.sh|0x0.st|pixeldrain.com|file.io|tmpfiles.org) ;;
+              *) echo "media_url host '$host' is not on the allowlist. Allowed hosts: huggingface.co, drive.google.com, dropbox.com, github.com, catbox.moe, transfer.sh, 0x0.st, pixeldrain.com, file.io, tmpfiles.org." >&2; exit 1 ;;
+            esac
+            curl -fsSL --proto '=https' --max-time 900 -o sample "$MEDIA_URL"
           else
-            pip install -q edge-tts
+            pip install -q "edge-tts==7.4.2"
             edge-tts --voice ar-EG-SalmaNeural \
               --text "أهلاً بيكم في حلقة جديدة من تك تونيك. النهاردة هنتكلم عن الذكاء الاصطناعي وإزاي بيغير شغلنا كل يوم." \
               --write-media sample.mp3
@@ -40,21 +57,26 @@ jobs:
           git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git
           cd whisper.cpp && cmake -B build && cmake --build build --config Release -j"$(nproc)"
       - name: Cache and fetch the model
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: whisper.cpp/models/ggml-${{ github.event.inputs.model }}.bin
           key: whisper-ggml-${{ github.event.inputs.model }}-v1
-      - run: |
-          M=whisper.cpp/models/ggml-${{ github.event.inputs.model }}.bin
-          [ -f "$M" ] || curl -sSL -o "$M" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${{ github.event.inputs.model }}.bin"
+      - name: Fetch the model if it was not cached
+        env:
+          MODEL: ${{ github.event.inputs.model }}
+        run: |
+          M="whisper.cpp/models/ggml-$MODEL.bin"
+          [ -f "$M" ] || curl -fsSL -o "$M" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$MODEL.bin"
       - name: Transcribe Arabic
+        env:
+          MODEL: ${{ github.event.inputs.model }}
         run: |
           LD_LIBRARY_PATH=whisper.cpp/build/src whisper.cpp/build/bin/whisper-cli \
-            -m whisper.cpp/models/ggml-${{ github.event.inputs.model }}.bin \
+            -m "whisper.cpp/models/ggml-$MODEL.bin" \
             -l ar -f sample16k.wav -osrt -of transcript
           echo "=== transcript ===" && cat transcript.srt
       - name: Upload the transcript artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: transcript-ar-${{ github.event.inputs.model }}
           path: transcript.srt

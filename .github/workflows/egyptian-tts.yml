@@ -1,5 +1,7 @@
 name: egyptian-tts-test
 on: workflow_dispatch
+# contents: write is needed for one step only: the run commits its wav samples
+# back to main. Every other permission stays at none.
 permissions:
   contents: write
 jobs:
@@ -7,14 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
       - name: install
         run: |
-          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install chatterbox-tts huggingface_hub safetensors
+          pip install "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          pip install "chatterbox-tts==0.1.7" "huggingface_hub==1.33.0" "safetensors==0.5.3"
       - name: synth
         run: |
           mkdir -p egyptian-tts-out
